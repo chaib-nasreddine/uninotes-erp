@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card" style="max-width:350px; margin:50px auto;">
+    <h1 style="text-align:center; font-size:24px;">📝 Inscription</h1>
+    <form method="post">
+        {% csrf_token %}
+        <label>Nom d'utilisateur</label>
+        <input type="text" name="username" required autofocus>
+        <label>Mot de passe</label>
+        <input type="password" name="password" required>
+        <label>Rôle</label>
+        <select name="role">
+            <option value="etudiant">Étudiant</option>
+            <option value="tuteur">Tuteur</option>
+        </select>
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:10px;">S'inscrire</button>
+    </form>
+    <p style="text-align:center; margin-top:15px; font-size:13px;">
+        Déjà un compte ? <a href="{% url 'login' %}" style="color:#3498db;">Se connecter</a>
+    </p>
+</div>
+{% endblock %}

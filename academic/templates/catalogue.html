@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h1>📚 Catalogue des Modules</h1>
+
+<div class="card flex">
+    <div><strong>{{ total_coeff }} / 60</strong> | Restants : <strong>{{ points_restants }}</strong></div>
+    <a href="{% url 'dashboard' %}" class="btn btn-primary">← Panier</a>
+</div>
+
+{% for module in modules %}
+    <div class="card">
+        <div class="flex">
+            <div>
+                <h3>{{ module.intitule }}</h3>
+                <p style="color:#666; font-size:13px;">{{ module.description }}</p>
+                <p><span class="badge badge-orange">{{ module.coefficient }} pts</span></p>
+                <p style="font-size:12px; margin-top:8px;"><strong>Évaluation :</strong></p>
+                <ul style="margin-left:15px; font-size:12px;">
+                    {% for cat in module.categories.all %}
+                        <li>{{ cat.nom }} — <span class="badge badge-green">{{ cat.poids }}%</span></li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div style="min-width:140px; text-align:right;">
+                {% if module.id in deja_choisis %}
+                    <span class="badge badge-green">✅ Ajouté</span>
+                {% else %}
+                    {% if module.coefficient <= points_restants %}
+                        <a href="{% url 'ajouter_module' module.id %}" class="btn btn-success">+ ({{ module.coefficient }})</a>
+                    {% else %}
+                        <span class="badge badge-red">❌</span>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% empty %}
+    <div class="msg msg-info">Aucun module</div>
+{% endfor %}
+
+{% endblock %}

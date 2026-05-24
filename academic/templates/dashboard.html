@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard — UniNotes</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; background: #f4f6f9; color: #333; }
+        nav { background: #2c3e50; padding: 15px 30px; display: flex; gap: 20px; align-items: center; }
+        nav a { color: white; text-decoration: none; font-weight: bold; }
+        nav a:hover { color: #3498db; }
+        .container { max-width: 900px; margin: 30px auto; padding: 0 20px; }
+        .card { background: white; border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+        h1, h2 { margin-bottom: 15px; color: #2c3e50; }
+        .msg-success { background: #e8f8f0; color: #1e8449; border-left: 4px solid #2ecc71; padding: 12px; border-radius: 5px; margin-bottom: 15px; }
+        .msg-error { background: #fde8e8; color: #c0392b; border-left: 4px solid #e74c3c; padding: 12px; border-radius: 5px; margin-bottom: 15px; }
+        .msg-info { background: #eaf4fb; color: #1a6fa0; border-left: 4px solid #3498db; padding: 12px; border-radius: 5px; margin-bottom: 15px; }
+        .progress-container { background: #eee; border-radius: 10px; height: 22px; margin: 10px 0; overflow: hidden; }
+        .progress-fill { background: #3498db; height: 22px; border-radius: 10px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #2c3e50; color: white; }
+        tr:hover { background: #f9f9f9; }
+        .btn { display: inline-block; padding: 7px 14px; border-radius: 5px; text-decoration: none; font-size: 13px; cursor: pointer; border: none; margin-right: 5px; }
+        .btn-success { background: #2ecc71; color: white; }
+        .btn-danger { background: #e74c3c; color: white; }
+        .btn-primary { background: #3498db; color: white; }
+        .btn:hover { opacity: 0.85; }
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+        .badge-green { background: #d4efdf; color: #1e8449; }
+        .badge-orange { background: #fdebd0; color: #d35400; }
+        .badge-red { background: #fde8e8; color: #c0392b; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <span style="color:white; margin-right:auto;">👤 {{ user.username }}</span>
+    <a href="{% url 'dashboard' %}">🏠 Dashboard</a>
+    <a href="{% url 'catalogue' %}">📚 Catalogue</a>
+    <a href="{% url 'logout' %}">🚪 Déconnexion</a>
+</nav>
+
+<div class="container">
+
+    {% for message in messages %}
+        {% if message.tags == 'error' %}
+            <div class="msg-error">{{ message }}</div>
+        {% elif message.tags == 'success' %}
+            <div class="msg-success">{{ message }}</div>
+        {% else %}
+            <div class="msg-info">{{ message }}</div>
+        {% endif %}
+    {% endfor %}
+
+    <h1>🏠 Mon Dashboard</h1>
+
+    {% if inscription.statut == 'verrouillee' %}
+        <div class="msg-success">
+            🔒 Inscription verrouillée — 60/60 points. Vous pouvez saisir vos notes.
+        </div>
+    {% else %}
+        <div class="card">
+            <h2>📊 Progression</h2>
+            <p>Points utilisés : <strong>{{ total_coeff }} / 60</strong></p>
+            <p>Points restants : <strong>{{ points_restants }}</strong></p>
+            <div class="progress-container">
+                <div class="progress-fill" id="progress-bar"></div>
+<script>
+    document.getElementById('progress-bar').style.width = '{{ total_coeff|floatformat:0 }}' * 100 / 60 + '%';
+</script>
+            </div>
+            <br>
+            <a href="{% url 'catalogue' %}" class="btn btn-primary">+ Ajouter des modules</a>
+        </div>
+    {% endif %}
+
+    <div class="card">
+        <h2>📚 Mes Modules</h2>
+        {% if modules_data %}
+            <table>
+                <tr>
+                    <th>Module</th>
+                    <th>Coefficient</th>
+                    <th>Moyenne</th>
+                    <th>Actions</th>
+                </tr>
+                {% for item in modules_data %}
+                    <tr>
+                        <td>{{ item.mc.module_catalogue.intitule }}</td>
+                        <td>{{ item.mc.module_catalogue.coefficient }}</td>
+                        <td>
+                            {% if item.moyenne %}
+                                {% if item.moyenne >= 10 %}
+                                    <span class="badge badge-green">{{ item.moyenne|floatformat:2 }} / 20</span>
+                                {% else %}
+                                    <span class="badge badge-red">{{ item.moyenne|floatformat:2 }} / 20</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge badge-orange">— pas encore</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'saisir_notes' item.mc.id %}" class="btn btn-success">✏️ Notes</a>
+                            {% if inscription.statut == 'ouverte' %}
+                                <a href="{% url 'retirer_module' item.mc.id %}" class="btn btn-danger">🗑️ Retirer</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </table>
+        {% else %}
+            <div class="msg-info">
+                Aucun module. <a href="{% url 'catalogue' %}">Parcourir le catalogue →</a>
+            </div>
+        {% endif %}
+    </div>
+
+    {% if moyenne_generale %}
+        <div class="card" style="text-align:center;">
+            <h2>🎯 Moyenne Générale</h2>
+            {% if moyenne_generale >= 10 %}
+                <p style="font-size:56px; font-weight:bold; color:#2ecc71;">{{ moyenne_generale|floatformat:2 }} / 20</p>
+            {% else %}
+                <p style="font-size:56px; font-weight:bold; color:#e74c3c;">{{ moyenne_generale|floatformat:2 }} / 20</p>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    {% if modules_data %}
+        <div class="card">
+            <h2>📈 Courbe d'Évolution</h2>
+            <canvas id="courbe" height="100"></canvas>
+        </div>
+        <div id="chart-data" style="display:none;">
+            {% for item in modules_data %}
+                {% for note in item.mc.notes.all %}
+                    <span data-label="{{ note.date_saisie|date:'d/m H:i' }} - {{ item.mc.module_catalogue.intitule|truncatechars:12 }}" data-value="{{ note.valeur }}"></span>
+                {% endfor %}
+            {% endfor %}
+        </div>
+    {% endif %}
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    var canvas = document.getElementById('courbe');
+    if (canvas) {
+        var labels = [];
+        var dataPoints = [];
+        document.querySelectorAll('#chart-data span').forEach(function(s) {
+            labels.push(s.getAttribute('data-label'));
+            dataPoints.push(parseFloat(s.getAttribute('data-value')));
+        });
+        if (labels.length > 0) {
+            new Chart(canvas, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Notes saisies',
+                        data: dataPoints,
+                        borderColor: '#3498db',
+                        backgroundColor: 'rgba(52,152,219,0.1)',
+                        borderWidth: 2,
+                        pointRadius: 5,
+                        pointBackgroundColor: '#3498db',
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: { scales: { y: { min: 0, max: 20, ticks: { stepSize: 2 } } } }
+            });
+        } else {
+            canvas.parentElement.innerHTML += '<p style="color:#999;text-align:center;margin-top:10px;">Aucune note saisie pour le moment.</p>';
+        }
+    }
+</script>
+
+</body>
+</html>

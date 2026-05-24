@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h1>👨‍🏫 Dashboard Tuteur</h1>
+
+{% for etudiant in parraines %}
+    <div class="card">
+        <h2>🎓 {{ etudiant.username }}</h2>
+        {% with i=etudiant.inscription_set.first %}
+            {% if i %}
+                <p>Statut : <span class="badge {% if i.statut == 'verrouillee' %}badge-green{% else %}badge-orange{% endif %}">{{ i.statut }}</span></p>
+                <table>
+                    <tr><th>Module</th><th>Coefficient</th><th>Notes</th></tr>
+                    {% for mc in i.modules_choisis.all %}
+                        <tr>
+                            <td>{{ mc.module_catalogue.intitule }}</td>
+                            <td>{{ mc.module_catalogue.coefficient }}</td>
+                            <td>{{ mc.notes.count }}</td>
+                        </tr>
+                    {% endfor %}
+                </table>
+            {% else %}
+                <div class="msg msg-info">Pas d'inscription</div>
+            {% endif %}
+        {% endwith %}
+    </div>
+{% empty %}
+    <div class="msg msg-info">Aucun étudiant</div>
+{% endfor %}
+
+{% endblock %}
